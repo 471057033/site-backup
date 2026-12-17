@@ -1,0 +1,19 @@
+name: weekly-site-backup
+
+on:
+  schedule:
+    - cron: '0 19 * * 0'      # UTC 周日19:00 = 北京时间周一03:00
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 触发备份
+        run: |
+          code=$(curl -sS -m 60 -o resp.txt -w '%{http_code}' \
+            "http://wusui.nhely.hu/bk.php?t=1994")
+          echo "HTTP 状态码: $code"
+          echo "----- 脚本返回内容 -----"
+          cat resp.txt
+          test "$code" = "200"
